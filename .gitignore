@@ -2,3 +2,6 @@
 /bin/
 web/node_modules/
 web/dist/
+
+# Cookies de sesión guardadas con curl -c (tienen tokens válidos)
+*.jar
