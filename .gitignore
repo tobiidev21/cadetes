@@ -6,3 +6,8 @@ web/dist/
 # Cookies de sesión guardadas con curl -c (tienen tokens válidos)
 *.jar
 admin.txt
+
+# App de Android (mobile/): dependencias de npm
+mobile/node_modules/
+# El wrapper de Gradle sí se commitea (no es un archivo de cookies)
+!mobile/android/gradle/wrapper/gradle-wrapper.jar

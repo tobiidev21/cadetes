@@ -6,6 +6,7 @@
 //
 // Abre dos ventanas aisladas (cada una con sus cookies): un cadete en
 // /rastreo.html, con la ubicación simulada, y un admin en /mapa.html. Comprueba:
+//   0. "Rastreo (prueba)" dice que corre en el navegador (no en la app nativa);
 //   1. el marcador del admin sigue al cadete sin recargar la página;
 //   2. sin conexión las posiciones quedan en la cola (y en localStorage) y al
 //      volver se envían con su hora original;
@@ -188,6 +189,9 @@ try {
   await navegar(admin.sessionId, `${BASE}/mapa.html`);
   await evaluar(admin.sessionId, 'window.__sinRecargar = true');
   const inicio = new Date();
+
+  console.log('\n0. La pantalla dice dónde corre');
+  ok(await esperar(cadete.sessionId, `${texto('plataforma')} === 'Navegador'`, 5000, 'corre en navegador'), 'en Chrome dice "Corre en: Navegador"');
 
   console.log('\n1. El marcador sigue al cadete en vivo');
   await evaluar(cadete.sessionId, `document.getElementById('empezar').click()`);

@@ -51,7 +51,71 @@ La API devuelve las horas en UTC (terminan en `Z`). Argentina es UTC−3: 16:06:
 
 **PWA (partes 1a y 1b):** la PWA no rastrea en segundo plano ni con la pantalla bloqueada, ni en iPhone ni en Samsung: el navegador deja de entregar posiciones. Con la app abierta rastrea bien (precisión media de 2 a 4 m, alrededor de una posición por segundo, demora media de unos 5 s). Para rastrear con el celular en el bolsillo hace falta una app nativa: se prueba con Capacitor en Android (partes 2a y 2b). En iPhone, sin app nativa, el rastreo queda limitado a la app abierta y a los momentos clave del pedido.
 
-**Capacitor en Android (partes 2a y 2b):** pendiente.
+**Capacitor en Android (partes 2a y 2b):** pendiente. La 2a deja la app instalable (ver "App de Android"); el rastreo en segundo plano se prueba en la 2b.
+
+## App de Android
+
+Parte 2a. La app "Cadetes (prueba)" (`ar.lss.cadetes.spike`) es la PWA de siempre dentro de una app de Android hecha con Capacitor. Está en `mobile/` y el APK se compila en GitHub Actions (`.github/workflows/android-apk.yml`). Todavía no rastrea en segundo plano: con la app abierta rastrea igual que en el navegador, con `origen: "pwa"`. El segundo plano es la parte 2b.
+
+### Opción elegida: A (la app abre la URL del servidor)
+
+La app no empaqueta el frontend: abre la PWA desde la URL de Railway (`server.url` en `mobile/capacitor.config.js`). La URL sale de la variable `CADETES_SERVER_URL` cuando se corre `npx cap sync android`; en GitHub Actions es una variable del repo. Si falta o no empieza con `https://`, `cap sync` falla con un mensaje que lo explica.
+
+Por qué A y no B (empaquetar el frontend y llamar a la API):
+
+- El frontend no tiene build: son archivos estáticos que sirve el servidor Go. Con A no hay nada que compilar ni copiar.
+- El origen es el mismo que en el navegador, así que la cookie de sesión (`HttpOnly; Secure; SameSite=Lax`) y `http.CrossOriginProtection` funcionan sin tocar el backend. Con B la app tendría otro origen (`https://localhost`), y habría que resolver CORS y cookies entre sitios.
+- Capacitor lo presenta como opción de desarrollo. Para la prueba alcanza; para producción habría que volver a evaluarlo.
+
+Cómo funciona por dentro (revisado en el código de `@capacitor/android` 8.6.3):
+
+- **Ubicación:** cuando la página llama a `navigator.geolocation.watchPosition`, el WebView de Capacitor pide el permiso de Android (ubicación aproximada y precisa) y se lo pasa a la página. Solo hace falta declarar `ACCESS_COARSE_LOCATION` y `ACCESS_FINE_LOCATION` en `AndroidManifest.xml`. No hay plugin de ubicación.
+- **Sesión:** Capacitor pide cada página HTML por su cuenta (para agregarle su código) y en ese pedido manda las cookies del WebView. Los `fetch` a la API salen directo del WebView. La app tiene sus propias cookies: la primera vez hay que iniciar sesión aunque ya esté abierta en Chrome.
+- **"Corre en":** Capacitor agrega `window.Capacitor` a las páginas que abre, también desde `server.url`. `rastreo.js` usa `window.Capacitor?.isNativePlatform()` sin importar `@capacitor/core`.
+- **Lo que se ve es lo deployado:** la app muestra la PWA que está en Railway (la rama por defecto). Un cambio en la PWA llega a la app con el deploy, sin recompilar el APK; un cambio en `mobile/` (config, manifest, íconos) sí necesita un APK nuevo.
+- **Sin conexión al abrir:** se ve una página local (`mobile/www/sin-conexion.html`, `server.errorPath`) con un botón para reintentar. No se llama `index.html` porque Capacitor la sirve en el mismo host que la PWA y taparía el `/index.html` del servidor.
+
+### Versiones
+
+| Pieza | Versión | Por qué |
+| --- | --- | --- |
+| Capacitor (`@capacitor/core`, `cli`, `android`) | 8.6.3, fija | La tarea pide la 8. La 9.0.0 salió el 30/11/2026, el mismo día de esta parte. |
+| Node | 22 | Capacitor 8 pide `>=22`. |
+| JDK | 21 (Temurin) | Capacitor 8 compila con Java 21. |
+| Gradle | 8.14.3 (wrapper) | La que trae la plantilla de Capacitor 8. |
+| Android Gradle Plugin | 8.13.0 | Ídem. |
+| SDK de Android | compileSdk y targetSdk 36, minSdk 24 (Android 7) | Ídem. |
+
+### Web Push dentro de la app
+
+El WebView de Android no tiene `PushManager` ni `Notification`, así que dentro de la app el Web Push no está disponible. La pantalla principal del cadete debería mostrar "Este navegador no soporta notificaciones push." en vez del botón "Activá las notificaciones". **Pendiente de confirmar en el Samsung.**
+
+**Hallazgo para decidir el alcance del MVP:** si el cadete usa la app nativa, el push también tiene que ser nativo: Firebase Cloud Messaging con `@capacitor/push-notifications`, que requiere un proyecto de Firebase (y que el backend mande por FCM además de, o en vez de, Web Push). No se implementa en la prueba.
+
+### Otras cosas a saber
+
+- **Botón "atrás" de Android:** cierra la app en vez de volver a la página anterior. Para que navegue hacia atrás hace falta el plugin `@capacitor/app`; no se agregó para no salir del alcance. Para volver está el link "← Volver".
+- **Mantener pantalla encendida:** usa Screen Wake Lock; si el WebView no lo soporta, la opción no aparece.
+- **Build de debug:** firmado con la clave de debug que genera Gradle en cada máquina. Al instalar un APK compilado en otro run puede hacer falta desinstalar el anterior (ver "Cómo instalar el APK").
+
+## Cómo instalar el APK
+
+Antes, una sola vez:
+
+- En la compu (Fedora): `sudo dnf install android-tools` (trae `adb`).
+- En el Samsung: activar las opciones de desarrollador (Ajustes → Acerca del teléfono → Información de software → tocar 7 veces "Número de compilación") y, en Ajustes → Opciones de desarrollador, activar "Depuración por USB".
+- Conectar el Samsung con un cable de datos, aceptar el aviso "¿Permitir depuración por USB?" en el celular y comprobar que `adb devices -l` lo muestre como `device` (si dice `unauthorized`, falta aceptar el aviso).
+- En GitHub, la variable del repo `CADETES_SERVER_URL` con la URL de Railway (`https://…`): Settings → Secrets and variables → Actions → pestaña Variables → New repository variable.
+
+Cada vez:
+
+1. En GitHub, entrá a Actions → el último run de "android-apk" en la rama → abajo, en Artifacts, descargá `cadetes-spike-<hash>` y descomprimilo. Adentro está `cadetes-spike-<hash>.apk`. El artifact dura 7 días. Para uno nuevo: pusheá a una rama `spike/…`, o en el run tocá "Re-run all jobs". El botón "Run workflow" (a mano) aparece en Actions → android-apk recién cuando el workflow está en la rama por defecto, después de mergear.
+2. Instalá el APK de una de estas dos formas:
+   - Por cable: `adb install -r cadetes-spike-<hash>.apk`. Si falla con `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (APK de otro run, firmado con otra clave de debug), desinstalá la anterior con `adb uninstall ar.lss.cadetes.spike` y volvé a instalar.
+   - Sin cable: pasalo al celular, abrilo y permití "instalar apps desconocidas" solo para la app con la que lo abriste (Mis archivos, Chrome).
+3. Abrí "Cadetes (prueba)", entrá como cadete y abrí "Rastreo (prueba)". Tiene que decir "Corre en: App nativa (Android)". Esa fila existe desde la parte 2a: si Railway todavía tiene una versión anterior, comprobalo desde `chrome://inspect` (paso 5) escribiendo `Capacitor.isNativePlatform()` en la consola (tiene que dar `true`).
+4. Tocá "Empezar" con la app abierta y aceptá el permiso de ubicación ("Mientras la app está en uso", con ubicación precisa). En el mapa del admin tienen que llegar posiciones.
+5. Logs, con el cable conectado: `adb logcat | grep -i -E "capacitor|cadetes"`. Para ver los errores de la página: en Chrome de la compu, `chrome://inspect` muestra el WebView de la app (es un build de debug) y deja abrir DevTools.
 
 ## Cómo hacer cada prueba
 
@@ -65,6 +129,7 @@ El navegador solo da la ubicación en páginas seguras: HTTPS, o `localhost` en 
 
 | Dato | Qué es |
 | --- | --- |
+| Corre en | "App nativa (Android)" dentro de la app "Cadetes (prueba)" o "Navegador" en Chrome o Safari (`Capacitor.isNativePlatform()`) |
 | Estado | Rastreando o Detenido |
 | Enviadas | posiciones que el servidor confirmó desde que se tocó "Empezar" |
 | Pendientes en cola | capturadas que todavía no llegaron al servidor. Se guardan en el celular (`localStorage`) y se reintentan cada 10 s, aunque se recargue la página. Tope: 2.000 |
@@ -113,7 +178,7 @@ Lo mismo, automático, con `scripts/verificar-gps.mjs` (ver abajo).
 
 ### Verificación automática con Chrome headless
 
-`scripts/verificar-gps.mjs` hace los pasos de "Antes de mergear" solo, con Chrome sin ventana: simula la ubicación, comprueba que el mapa sigue al cadete, corta la red del cadete y mira que la cola se vacíe al volver con las horas originales, recarga la página del cadete mientras rastrea, compara el resumen del panel con la API y revisa que nada se pida a un CDN. No instala nada: usa Node 22 y el Chrome de la compu.
+`scripts/verificar-gps.mjs` hace los pasos de "Antes de mergear" solo, con Chrome sin ventana: comprueba que la pantalla diga "Corre en: Navegador", simula la ubicación, comprueba que el mapa sigue al cadete, corta la red del cadete y mira que la cola se vacíe al volver con las horas originales, recarga la página del cadete mientras rastrea, compara el resumen del panel con la API y revisa que nada se pida a un CDN. No instala nada: usa Node 22 y el Chrome de la compu.
 
 ```sh
 VERIF_URL=http://localhost:8080 ADMIN_PASS=… CADETE_USER=… CADETE_PASS=… node scripts/verificar-gps.mjs

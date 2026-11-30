@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cadetes (prueba)</string>
+    <string name="title_activity_main">Cadetes (prueba)</string>
+    <string name="package_name">ar.lss.cadetes.spike</string>
+    <string name="custom_url_scheme">ar.lss.cadetes.spike</string>
+</resources>
