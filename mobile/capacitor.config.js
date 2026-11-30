@@ -12,7 +12,8 @@ if (!url.startsWith('https://')) {
   throw new Error(
     'Falta CADETES_SERVER_URL (o no empieza con https://). ' +
       'Ejemplo: CADETES_SERVER_URL=https://tu-app.up.railway.app npx cap sync android. ' +
-      'En GitHub: Settings → Secrets and variables → Actions → Variables.',
+      'En GitHub: Settings → Secrets and variables → Actions → pestaña Variables ' +
+      '(tiene que ser una variable, no un secreto: el workflow no lee secretos).',
   );
 }
 
