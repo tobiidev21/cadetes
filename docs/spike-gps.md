@@ -108,7 +108,7 @@ Antes, una sola vez:
 
 Cada vez:
 
-1. En GitHub, entrá a Actions → el último run de "android-apk" en la rama → abajo, en Artifacts, descargá `cadetes-spike-<hash>` y descomprimilo. Adentro está `cadetes-spike-<hash>.apk`. El artifact dura 7 días; para uno nuevo, pusheá a la rama o usá "Run workflow" en la página del workflow.
+1. En GitHub, entrá a Actions → el último run de "android-apk" en la rama → abajo, en Artifacts, descargá `cadetes-spike-<hash>` y descomprimilo. Adentro está `cadetes-spike-<hash>.apk`. El artifact dura 7 días. Para uno nuevo: pusheá a una rama `spike/…`, o en el run tocá "Re-run all jobs". El botón "Run workflow" (a mano) aparece en Actions → android-apk recién cuando el workflow está en la rama por defecto, después de mergear.
 2. Instalá el APK de una de estas dos formas:
    - Por cable: `adb install -r cadetes-spike-<hash>.apk`. Si falla con `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (APK de otro run, firmado con otra clave de debug), desinstalá la anterior con `adb uninstall ar.lss.cadetes.spike` y volvé a instalar.
    - Sin cable: pasalo al celular, abrilo y permití "instalar apps desconocidas" solo para la app con la que lo abriste (Mis archivos, Chrome).
