@@ -1,0 +1,73 @@
+# Compila el APK de debug de la app de Android (mobile/) y lo publica como
+# artifact. Es para la prueba técnica: sin firma de publicación ni Play Store.
+#
+# Necesita la variable del repo CADETES_SERVER_URL (la URL de Railway, https://…),
+# que la app abre con server.url. No usa secretos.
+name: android-apk
+
+on:
+  push:
+    branches:
+      - 'spike/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Si se pushea de nuevo a la misma rama, se cancela el run anterior.
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+
+      # Capacitor 8 compila con Java 21.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Valida el gradle-wrapper.jar y guarda en caché las descargas de Gradle.
+      - uses: gradle/actions/setup-gradle@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Instalar dependencias (npm ci)
+        run: npm ci
+
+      # El frontend no tiene build: son archivos estáticos que sirve el
+      # servidor Go, y la app los abre desde CADETES_SERVER_URL.
+      - name: Copiar la configuración al proyecto Android (cap sync)
+        env:
+          CADETES_SERVER_URL: ${{ vars.CADETES_SERVER_URL }}
+        run: npx cap sync android
+
+      - name: Compilar el APK de debug
+        working-directory: mobile/android
+        run: ./gradlew assembleDebug
+
+      - name: Renombrar el APK con el hash del commit
+        id: apk
+        run: |
+          nombre="cadetes-spike-${GITHUB_SHA::7}"
+          mv android/app/build/outputs/apk/debug/app-debug.apk "$nombre.apk"
+          echo "nombre=$nombre" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.apk.outputs.nombre }}
+          path: mobile/${{ steps.apk.outputs.nombre }}.apk
+          retention-days: 7
+          if-no-files-found: error
