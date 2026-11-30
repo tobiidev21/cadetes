@@ -355,3 +355,33 @@ Capacitor y código nativo (2a y 2b), proveedor de mapas para producción, Vite.
 ### Resultados
 
 Pruebas de la PWA hechas el 30/11/2026: confirman que no rastrea en segundo plano. Siguiente: parte 2a (Capacitor). Los números están en `docs/spike-gps.md`.
+
+## Prueba GPS 2a — App de Android con Capacitor y APK en GitHub Actions (`spike/gps-2a`)
+
+Tercera de las cuatro partes. Las pruebas de la PWA (30/11) confirmaron que no rastrea en segundo plano; esta parte arma la base nativa. Sin ubicación en segundo plano (eso es la 2b) y sin cambios en el backend.
+
+### Qué se hizo
+
+- `mobile/`: proyecto de Capacitor 8.6.3, solo Android. `appId` `ar.lss.cadetes.spike`, nombre "Cadetes (prueba)".
+  - Opción A: la app abre la PWA desde la URL del servidor (`server.url`), que sale de la variable `CADETES_SERVER_URL` al correr `npx cap sync android`. Sin la variable (o sin `https://`), `cap sync` falla con un mensaje claro.
+  - `www/sin-conexion.html`: página local si no se puede abrir el servidor (`server.errorPath`). `www/index.html` está vacío: Capacitor lo exige.
+  - `android/`: generado con `npx cap add android` y commiteado. Único cambio a mano: los permisos de ubicación (`ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`) en `AndroidManifest.xml`.
+- `.github/workflows/android-apk.yml`: con push a `spike/**` o a mano, compila `assembleDebug` con JDK 21 y Node 22 (caché de Gradle y npm) y sube `cadetes-spike-<hash7>.apk` como artifact por 7 días. Sin secretos.
+- "Rastreo (prueba)": fila "Corre en" ("App nativa (Android)" o "Navegador") y en la ayuda de permisos, cómo habilitar la ubicación de la app.
+- `scripts/verificar-gps.mjs`: comprueba que en Chrome diga "Corre en: Navegador".
+- `.gitignore`: `mobile/node_modules/` y una excepción para `gradle-wrapper.jar` (la raíz ignora `*.jar` por las cookies de curl).
+- `docs/spike-gps.md`: secciones "App de Android" (opción, versiones, Web Push y el hallazgo de que el push en la app tiene que ser FCM) y "Cómo instalar el APK".
+
+### Cómo se probó
+
+- `golangci-lint run` (0 avisos), `go test ./...`, `go build ./...` y `scripts/test-integracion.sh` (con Postgres), todo bien.
+- `npx cap sync android`: sin `CADETES_SERVER_URL` y con `http://` falla con el mensaje; con una URL `https://` genera `capacitor.config.json` con esa URL (ese archivo está ignorado por git, así que la URL no entra al repo).
+- `scripts/verificar-gps.mjs` contra el servidor local con un Postgres 18 descartable: todo bien, incluida la fila "Corre en: Navegador".
+- La detección de plataforma, aislada en Node con `window.Capacitor` simulado: sin Capacitor y con `isNativePlatform() === false` dice "Navegador"; con `true` y `getPlatform() === 'android'`, "App nativa (Android)".
+- El APK no se compila en la compu (sin SDK de Android y con 8 GB de RAM): lo compila el workflow, que terminó en verde (link en el PR).
+
+Pendiente, solo en el Samsung: instalar el APK, iniciar sesión como cadete, ver "Corre en: App nativa (Android)", que lleguen posiciones al mapa con la app abierta y qué muestra el Web Push dentro de la app.
+
+### Fuera de este paso
+
+Ubicación en segundo plano y plugins de ubicación (2b), push nativo, build de publicación y firma, Play Store, iPhone nativo.
