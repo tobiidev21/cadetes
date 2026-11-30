@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cadetes (prueba)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 40rem; padding: 2rem 1rem; }
+    button { font-size: 1.1rem; padding: 0.6rem 1.2rem; }
+  </style>
+</head>
+<body>
+  <!-- Página local de la app (server.errorPath): se ve si no se pudo abrir la PWA.
+       Capacitor la sirve en https://<host del servidor>/sin-conexion.html, así que
+       "/" vuelve a pedir la PWA al servidor. -->
+  <h1>No se pudo conectar con el servidor</h1>
+  <p>Revisá que el celular tenga internet (datos o wifi) y volvé a intentar.</p>
+  <p><button type="button" onclick="location.replace('/')">Reintentar</button></p>
+</body>
+</html>
