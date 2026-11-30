@@ -57,6 +57,15 @@ La API devuelve las horas en UTC (terminan en `Z`). Argentina es UTC−3: 16:06:
 
 Parte 2a. La app "Cadetes (prueba)" (`ar.lss.cadetes.spike`) es la PWA de siempre dentro de una app de Android hecha con Capacitor. Está en `mobile/` y el APK se compila en GitHub Actions (`.github/workflows/android-apk.yml`). Todavía no rastrea en segundo plano: con la app abierta rastrea igual que en el navegador, con `origen: "pwa"`. El segundo plano es la parte 2b.
 
+### Resultados de la parte 2a en el Samsung
+
+Pruebas hechas por Tobías el 30/11/2026 en el Samsung Galaxy A22+.
+
+- **Instalación e inicio de sesión:** la app se instala con el APK del workflow y se inicia sesión como cadete sin problemas.
+- **App abierta:** rastrea y las posiciones llegan al mapa del admin.
+- **Celular bloqueado:** el rastreo se corta igual que en la PWA. Era lo esperado: en la 2a la ubicación todavía sale del WebView (`watchPosition`), que deja de entregar posiciones cuando la app no está a la vista.
+- **Notificaciones dentro de la app:** la pantalla principal no mostró ningún aviso claro sobre las notificaciones. **Pendiente de confirmar** qué muestra exactamente (ver "Web Push dentro de la app").
+
 ### Opción elegida: A (la app abre la URL del servidor)
 
 La app no empaqueta el frontend: abre la PWA desde la URL de Railway (`server.url` en `mobile/capacitor.config.js`). La URL sale de la variable `CADETES_SERVER_URL` cuando se corre `npx cap sync android`; en GitHub Actions es una variable del repo. Si falta o no empieza con `https://`, `cap sync` falla con un mensaje que lo explica.
@@ -88,7 +97,7 @@ Cómo funciona por dentro (revisado en el código de `@capacitor/android` 8.6.3)
 
 ### Web Push dentro de la app
 
-El WebView de Android no tiene `PushManager` ni `Notification`, así que dentro de la app el Web Push no está disponible. La pantalla principal del cadete debería mostrar "Este navegador no soporta notificaciones push." en vez del botón "Activá las notificaciones". **Pendiente de confirmar en el Samsung.**
+El WebView de Android no tiene `PushManager` ni `Notification`, así que dentro de la app el Web Push no está disponible. La pantalla principal del cadete debería mostrar "Este navegador no soporta notificaciones push." en vez del botón "Activá las notificaciones". En la prueba del 30/11 no se vio ningún aviso claro: **pendiente de confirmar en el Samsung** qué texto aparece en esa sección (o si no aparece ninguno).
 
 **Hallazgo para decidir el alcance del MVP:** si el cadete usa la app nativa, el push también tiene que ser nativo: Firebase Cloud Messaging con `@capacitor/push-notifications`, que requiere un proyecto de Firebase (y que el backend mande por FCM además de, o en vez de, Web Push). No se implementa en la prueba.
 
