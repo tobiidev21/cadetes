@@ -29,6 +29,18 @@ function numeroOpcional(v) {
   return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null;
 }
 
+// plataforma dice si la página corre dentro de la app de Android (Capacitor
+// agrega window.Capacitor a las páginas que abre, también desde server.url) o
+// en el navegador. No hace falta importar @capacitor/core.
+function plataforma() {
+  const cap = window.Capacitor;
+  if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) {
+    const nombre = typeof cap.getPlatform === 'function' ? cap.getPlatform() : '';
+    return nombre === 'android' ? 'App nativa (Android)' : `App nativa (${nombre || 'desconocida'})`;
+  }
+  return 'Navegador';
+}
+
 function rumbo(v) {
   const r = numeroOpcional(v);
   return r === null ? null : r % 360;
@@ -38,6 +50,7 @@ async function main() {
   const usuario = await requerirSesion('cadete', $('acceso'));
   if (!usuario) return;
   $('pantalla').hidden = false;
+  $('plataforma').textContent = plataforma();
 
   const claveEstado = `cadetes.rastreo.estado.v1.${usuario.id}`;
   // rastreando sobrevive a una recarga: si la página se recarga mientras
