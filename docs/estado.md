@@ -351,3 +351,7 @@ Lo que no se puede probar en la compu: el comportamiento en segundo plano (en Ch
 ### Fuera de este paso
 
 Capacitor y código nativo (2a y 2b), proveedor de mapas para producción, Vite.
+
+### Resultados
+
+Pruebas de la PWA hechas el 30/11/2026: confirman que no rastrea en segundo plano. Siguiente: parte 2a (Capacitor). Los números están en `docs/spike-gps.md`.
