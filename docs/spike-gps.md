@@ -72,6 +72,7 @@ Cómo funciona por dentro (revisado en el código de `@capacitor/android` 8.6.3)
 - **Ubicación:** cuando la página llama a `navigator.geolocation.watchPosition`, el WebView de Capacitor pide el permiso de Android (ubicación aproximada y precisa) y se lo pasa a la página. Solo hace falta declarar `ACCESS_COARSE_LOCATION` y `ACCESS_FINE_LOCATION` en `AndroidManifest.xml`. No hay plugin de ubicación.
 - **Sesión:** Capacitor pide cada página HTML por su cuenta (para agregarle su código) y en ese pedido manda las cookies del WebView. Los `fetch` a la API salen directo del WebView. La app tiene sus propias cookies: la primera vez hay que iniciar sesión aunque ya esté abierta en Chrome.
 - **"Corre en":** Capacitor agrega `window.Capacitor` a las páginas que abre, también desde `server.url`. `rastreo.js` usa `window.Capacitor?.isNativePlatform()` sin importar `@capacitor/core`.
+- **Lo que se ve es lo deployado:** la app muestra la PWA que está en Railway (la rama por defecto). Un cambio en la PWA llega a la app con el deploy, sin recompilar el APK; un cambio en `mobile/` (config, manifest, íconos) sí necesita un APK nuevo.
 - **Sin conexión al abrir:** se ve una página local (`mobile/www/sin-conexion.html`, `server.errorPath`) con un botón para reintentar. No se llama `index.html` porque Capacitor la sirve en el mismo host que la PWA y taparía el `/index.html` del servidor.
 
 ### Versiones
@@ -112,7 +113,7 @@ Cada vez:
 2. Instalá el APK de una de estas dos formas:
    - Por cable: `adb install -r cadetes-spike-<hash>.apk`. Si falla con `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (APK de otro run, firmado con otra clave de debug), desinstalá la anterior con `adb uninstall ar.lss.cadetes.spike` y volvé a instalar.
    - Sin cable: pasalo al celular, abrilo y permití "instalar apps desconocidas" solo para la app con la que lo abriste (Mis archivos, Chrome).
-3. Abrí "Cadetes (prueba)", entrá como cadete y abrí "Rastreo (prueba)". Tiene que decir "Corre en: App nativa (Android)".
+3. Abrí "Cadetes (prueba)", entrá como cadete y abrí "Rastreo (prueba)". Tiene que decir "Corre en: App nativa (Android)". Esa fila existe desde la parte 2a: si Railway todavía tiene una versión anterior, comprobalo desde `chrome://inspect` (paso 5) escribiendo `Capacitor.isNativePlatform()` en la consola (tiene que dar `true`).
 4. Tocá "Empezar" con la app abierta y aceptá el permiso de ubicación ("Mientras la app está en uso", con ubicación precisa). En el mapa del admin tienen que llegar posiciones.
 5. Logs, con el cable conectado: `adb logcat | grep -i -E "capacitor|cadetes"`. Para ver los errores de la página: en Chrome de la compu, `chrome://inspect` muestra el WebView de la app (es un build de debug) y deja abrir DevTools.
 
