@@ -4,23 +4,54 @@ Objetivo: saber si el admin ve al cadete en el mapa con el celular bloqueado o c
 
 Cómo medir: anotar hora de inicio y fin de cada prueba y consultar el resumen en el mapa del admin.
 
+## Resultados de la PWA
+
+Pruebas hechas por Tobías el 30/11/2026.
+
+- **iPhone:** iPhone 13, PWA agregada a la pantalla de inicio desde Safari (motor WebKit). Cadete 2.
+- **Samsung:** Samsung Galaxy A22+, Chrome. Cadete 3. **Tuvo el ahorro de batería activado durante todas las pruebas.**
+
 | Prueba | Dispositivo | Origen | Posiciones | Intervalo medio | Huecos > 60 s (cantidad / mayor) | Demora media | Precisión media | Batería (inicio → fin) | Observaciones |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| App abierta, 10 min | iPhone | PWA | | | | | | | |
-| App abierta, 10 min | Samsung | PWA | | | | | | | |
-| Pantalla bloqueada, 20 min | iPhone | PWA | | | | | | | |
-| Pantalla bloqueada, 20 min | Samsung | PWA | | | | | | | |
-| WhatsApp encima, 10 min | iPhone | PWA | | | | | | | |
-| WhatsApp encima, 10 min | Samsung | PWA | | | | | | | |
-| Ahorro de batería, 20 min | Samsung | PWA | | | | | | | |
-| Modo avión 5 min en medio | iPhone | PWA | | | | | | | |
-| Modo avión 5 min en medio | Samsung | PWA | | | | | | | |
-| 1 h rastreando (batería) | iPhone | PWA | | | | | | | |
-| 1 h rastreando (batería) | Samsung | PWA | | | | | | | |
+| App abierta (pantalla encendida), ~20 min | iPhone | PWA | 1.187 | 1,019 s | 0 / — | 4,655 s (máx. 19,667 s) | 2,203 m | no medido | Rastreó sin cortes ni reanudaciones mientras la app estuvo abierta. 0 no visibles. |
+| App abierta (pantalla encendida), ~20 min | Samsung | PWA | 1.300 (ventana superpuesta, ver nota) | 1,626 s | 1 / 881,953 s | 5,123 s (máx. 11,071 s) | 3,417 m | no medido | Rastreó sin cortes ni reanudaciones mientras la app estuvo abierta. El hueco de 881,953 s es de antes de que empezara la prueba del iPhone. 0 no visibles. |
+| Pantalla bloqueada y WhatsApp encima | iPhone | PWA | 1.230 (ventana superpuesta, ver nota) | 1,849 s | 4 / 305,674 s | 4,746 s (máx. 19,667 s) | 2,34 m | no medido | **Deja de enviar posiciones** apenas la app pasa a segundo plano o se bloquea la pantalla. Al volver, el rastreo retoma solo y suma una reanudación o un pase a segundo plano. 0 no visibles. |
+| Pantalla bloqueada y WhatsApp encima | Samsung | PWA | 1.679 (ventana superpuesta, ver nota) | 1,899 s | 5 / 881,953 s (el mismo de la prueba con la app abierta) | 5,28 s (máx. 81,675 s) | 3,897 m | no medido | **Deja de enviar posiciones** apenas la app pasa a segundo plano o se bloquea la pantalla. Al volver, el rastreo retoma solo y suma una reanudación o un pase a segundo plano. 0 no visibles. |
+| Ahorro de batería | Samsung | PWA | — | — | — | — | — | no medido | Cubierta por las demás pruebas: el ahorro estuvo activado en todas. Con la app abierta rastrea igual; en segundo plano la PWA no rastrea, con o sin ahorro. Vuelve a importar en las pruebas con Capacitor (partes 2a y 2b). |
+| Modo avión en medio | iPhone | PWA | 1.268 (ventana superpuesta, ver nota) | 2,217 s | 5 / 306,615 s | 4,79 s (máx. 22,591 s) | 2,43 m | no medido | Con modo avión **siguió enviando**: iOS deja el wifi encendido si estaba prendido antes. Al apagar el wifi, la PWA mostró "error de GPS" y dejó de obtener posiciones, así que no hubo nada que encolar. Pendiente: ver si es una limitación de Safari sin red (con modo avión y wifi apagado, al aire libre, mirar si Apple Maps sigue mostrando el punto azul en movimiento). |
+| Modo avión en medio | Samsung | PWA | 1.781 (ventana superpuesta, ver nota) | 1,559 s | 5 / 315,774 s | 7,563 s (máx. 90,682 s) | 3,814 m | no medido | Hizo lo esperado: sin red, las posiciones quedaron en la cola y se enviaron al volver. |
+| 1 h rastreando (batería) | iPhone | PWA | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | Observación preliminar: la batería bajó con normalidad durante las pruebas (no medido). |
+| 1 h rastreando (batería) | Samsung | PWA | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | No medido. |
+
+`no_visibles` dio 0 en todas las pruebas: el navegador no entrega posiciones con la página oculta. No es que las capture y las marque como no visibles.
+
+### Nota: ventanas superpuestas y horas
+
+Cada resumen se pidió con una ventana de una hora que incluye las pruebas anteriores. **Solo la prueba con la app abierta del iPhone tiene números propios y limpios.** En las demás filas, los números mezclan esa prueba con las anteriores: sirven como referencia, y lo que responde la pregunta es lo observado (columna "Observaciones").
+
+| Prueba | Dispositivo | Ventana del resumen (UTC) |
+| --- | --- | --- |
+| App abierta | iPhone | 15:30:10Z–16:30:10Z (posiciones entre 16:06:36Z y 16:26:44Z) |
+| App abierta | Samsung | 15:31:08Z–16:31:08Z (posiciones entre 15:51:30Z y 16:26:42Z) |
+| Pantalla bloqueada y WhatsApp encima | iPhone | 15:45:01Z–16:45:01Z |
+| Pantalla bloqueada y WhatsApp encima | Samsung | 15:45:23Z–16:45:23Z |
+| Modo avión en medio | iPhone | 15:53:34Z–16:53:34Z |
+| Modo avión en medio | Samsung | 15:53:46Z–16:53:46Z |
+
+La API devuelve las horas en UTC (terminan en `Z`). Argentina es UTC−3: 16:06:36Z son las 13:06:36 en Argentina. Para pedir un resumen con hora local, se escribe la zona en la fecha, por ejemplo `desde=2026-11-30T13:06:00-03:00` (en la URL, si la zona fuera con `+`, va como `%2B`).
+
+## Hallazgos de la PWA
+
+- **Frecuencia:** con la app abierta, los navegadores entregan alrededor de una posición por segundo (intervalo medio de 1,019 s en el iPhone). Es demasiado para el producto: 3.600 posiciones por hora por cadete. Para el MVP, filtrar en la cola y guardar una posición solo si pasaron 10 s desde la última o si el cadete se movió más de 20 m. En la parte 2b, el plugin nativo se configura con 10 s o 10 m.
+- **iPhone y Android entregan a distinto ritmo:** el Samsung (Chrome) mandó más posiciones que el iPhone (WebKit). Parte se explica porque el Samsung empezó 15 minutos antes. Falta confirmarlo con los dos quietos 5 minutos.
+- **En iPhone todos los navegadores usan WebKit**, así que el resultado es el mismo con Safari o con Chrome.
+- **Demora:** la media de 4 a 5 s es la esperable con envío por lotes cada 10 s.
 
 ## Conclusiones
 
-(Completar al terminar las cuatro partes.)
+**PWA (partes 1a y 1b):** la PWA no rastrea en segundo plano ni con la pantalla bloqueada, ni en iPhone ni en Samsung: el navegador deja de entregar posiciones. Con la app abierta rastrea bien (precisión media de 2 a 4 m, alrededor de una posición por segundo, demora media de unos 5 s). Para rastrear con el celular en el bolsillo hace falta una app nativa: se prueba con Capacitor en Android (partes 2a y 2b). En iPhone, sin app nativa, el rastreo queda limitado a la app abierta y a los momentos clave del pedido.
+
+**Capacitor en Android (partes 2a y 2b):** pendiente.
 
 ## Cómo hacer cada prueba
 
