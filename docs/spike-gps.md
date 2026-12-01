@@ -149,7 +149,11 @@ El WebView de Android no tiene `PushManager` ni `Notification`, así que dentro 
 | `INTERNET` | el envío | la app (Capacitor) |
 | `ACCESS_NETWORK_STATE` | lo usa WorkManager, una librería que el plugin trae para las geovallas, para saber si hay red. Se deja: sacarlo podría romper WorkManager, y solo dice si hay conexión | WorkManager |
 
+| `ar.lss.cadetes.spike.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | permiso interno de AndroidX: solo la propia app lo tiene y no le pide nada al usuario | AndroidX (`androidx.core`) |
+
 Se sacan del manifiesto final (`tools:node="remove"`) los dos receptores de geovallas del plugin y `RECEIVE_BOOT_COMPLETED` (volver a registrar geovallas al prender el teléfono): las geovallas están fuera de la prueba.
+
+El manifiesto final también tiene servicios y receptores de WorkManager (`SystemJobService`, `SystemForegroundService`, `RescheduleReceiver`…) y de AndroidX (`ProfileInstallReceiver`, `MultiInstanceInvalidationService`). Los trae cada librería y no piden permisos nuevos. El servicio del rastreo es `BackgroundGeolocationService`, con `foregroundServiceType="location"`. Comprobado en el run del workflow del 30/11 (paso "Permisos y servicios del APK").
 
 **Permisos en dos pasos.** Desde Android 11 el diálogo de ubicación ofrece solo "Mientras la app está en uso"; "Permitir todo el tiempo" se elige en Ajustes. Al tocar "Empezar" en la app, la pantalla:
 
