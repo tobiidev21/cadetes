@@ -385,3 +385,31 @@ Pendiente, solo en el Samsung: instalar el APK, iniciar sesión como cadete, ver
 ### Fuera de este paso
 
 Ubicación en segundo plano y plugins de ubicación (2b), push nativo, build de publicación y firma, Play Store, iPhone nativo.
+
+## Prueba GPS 2b — Ubicación en segundo plano en Android (`spike/gps-2b`)
+
+Cuarta de las cuatro partes. La 2a confirmó en el Samsung (30/11) que la app instala, inicia sesión y rastrea con la app abierta, y que con el celular bloqueado se corta igual que la PWA. Esta parte suma un plugin de ubicación en segundo plano. Sin cambios en el backend.
+
+### Qué se hizo
+
+- `mobile/`: plugin `@capgo/background-geolocation` 8.6.5 (fijo). `android.useLegacyBridge: true` en `capacitor.config.js`, como pide el plugin.
+- `AndroidManifest.xml`: `ACCESS_BACKGROUND_LOCATION`; se ven (comentados) los permisos que trae el plugin; se sacan los receptores de geovallas y `RECEIVE_BOOT_COMPLETED` (`tools:node="remove"`).
+- Notificación fija "Cadetes: rastreo activo" con ícono vectorial (`drawable/ic_rastreo.xml`) y canal "Rastreo" (`strings.xml`).
+- Workflow: paso "Permisos y servicios del APK" que muestra el manifiesto final y falla si falta `ACCESS_BACKGROUND_LOCATION` o el servicio de tipo `location`, o si quedó algo de geovallas o de arranque.
+- `web/static/js/nativo.js`: llama al plugin y a CapacitorHttp con `Capacitor.nativeCallback` y `nativePromise` (la prueba no tiene bundler; en el MVP, `@capacitor/core`). La configuración (10 s, distancia 0, textos de la notificación, registro nativo) está en `RASTREO_NATIVO`.
+- `cola-posiciones.js`: la forma de enviar se puede pasar desde afuera (`fetch` por defecto); guarda la hora del último envío aceptado.
+- "Rastreo (prueba)": con el plugin, ubicación nativa con `origen: "nativa"` y envío con CapacitorHttp; si no, `watchPosition` como antes. Permisos en dos pasos con una pantalla que explica "Permitir todo el tiempo". Filas nuevas: fuente de ubicación, envío, permisos, último envío y "registro nativo / recibidas por JS". Logs con el prefijo `cadetes:` para `adb logcat`.
+- `docs/spike-gps.md`: resultados de la 2a; filas "nativa" pendientes en "Resultados" y tabla de ventanas; secciones "Rastreo en segundo plano (parte 2b)", "Diagnóstico del envío" y "Plugin usado"; cómo probar con la app.
+
+### Cómo se probó
+
+- `golangci-lint run`, `go test ./...` y `go build ./...`: sin cambios en Go, todo bien.
+- `scripts/verificar-gps.mjs` contra el servidor local con un Postgres 18 descartable (podman, puerto 5434): todo bien. El camino del navegador no cambió.
+- El camino nativo, en Chrome headless con un `window.Capacitor` simulado (script de una sola vez, no está en el repo): pantalla ("Corre en", fuente, envío, permisos), los permisos en dos pasos (primero solo la ubicación, después la explicación y "Ir a Ajustes"; también "Ahora no" y la ubicación negada), las opciones que recibe el plugin (10 s, distancia 0, título de la notificación, registro nativo), el envío por el adaptador de CapacitorHttp hasta el servidor real (32 posiciones guardadas con `source = 'nativa'`), sin red (quedan en la cola y salen al volver), un 429 con `Retry-After` leído del adaptador, el contador "registro nativo / recibidas por JS" con la página "dormida" (37 / 32), recargar mientras rastrea (detiene y vuelve a empezar el plugin sin vaciar el registro) y "Detener".
+- El APK lo compila el workflow (link en el PR).
+
+Pendiente, solo en el Samsung y después del merge (la app abre la página deployada): las filas "nativa" de `docs/spike-gps.md`, confirmar el diagnóstico del envío (paso 3) y qué muestra la sección de notificaciones dentro de la app.
+
+### Fuera de este paso
+
+iPhone nativo, Transistorsoft u otros plugins pagos, detección de movimiento, geovallas, optimizaciones de batería más allá de la frecuencia, build de publicación y Play Store, recuperar posiciones del registro nativo y el token de dispositivo (si hace falta, PR aparte con OK previo).
