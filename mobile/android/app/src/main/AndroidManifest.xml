@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="true"
@@ -33,16 +34,51 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+
+        <!-- @capgo/background-geolocation trae dos receptores de geovallas
+             (uno arranca con el teléfono). Las geovallas están fuera de la
+             prueba: se sacan del manifiesto final. El servicio de ubicación
+             del plugin (BackgroundGeolocationService, tipo "location") queda. -->
+        <receiver
+            android:name="com.capgo.capacitor_background_geolocation.GeofenceBroadcastReceiver"
+            tools:node="remove" />
+        <receiver
+            android:name="com.capgo.capacitor_background_geolocation.GeofenceBootReceiver"
+            tools:node="remove" />
     </application>
 
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Ubicación con la app abierta: el WebView de Capacitor pide estos
-         permisos cuando la PWA llama a navigator.geolocation (watchPosition).
-         Sin ubicación en segundo plano: eso es la parte 2b. -->
+    <!-- Ubicación aproximada y precisa: las piden el WebView (watchPosition,
+         en el navegador de la app) y el plugin de ubicación. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <!-- "Permitir todo el tiempo" (Android 10+). El plugin no lo declara: lo
+         agrega la app. Android lo pide aparte, desde Ajustes. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+    <!-- Estos los declara el plugin y Android los suma solos al manifiesto
+         final; están acá para que se vean:
+         - FOREGROUND_SERVICE y FOREGROUND_SERVICE_LOCATION: servicio en primer
+           plano de tipo ubicación (con la notificación fija).
+         - POST_NOTIFICATIONS: mostrar esa notificación (Android 13+).
+         - WAKE_LOCK: el servicio mantiene el procesador despierto mientras
+           rastrea. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- El plugin (y WorkManager, que usa para las geovallas) lo pide para
+         volver a registrar geovallas al prender el teléfono: fuera de la prueba. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+
+    <!-- El plugin marca el GPS como obligatorio; para instalar el APK a mano da
+         igual, pero se deja como opcional, igual que en la parte 2a. -->
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false"
+        tools:replace="android:required" />
 </manifest>

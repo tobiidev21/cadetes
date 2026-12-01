@@ -4,4 +4,11 @@
     <string name="title_activity_main">Cadetes (prueba)</string>
     <string name="package_name">ar.lss.cadetes.spike</string>
     <string name="custom_url_scheme">ar.lss.cadetes.spike</string>
+
+    <!-- Notificación fija de @capgo/background-geolocation. El título y el
+         texto se pasan desde la página (web/static/js/nativo.js). -->
+    <!-- Nombre del canal: es lo que se ve en Ajustes → Notificaciones de la app. -->
+    <string name="capacitor_background_geolocation_notification_channel_name">Rastreo</string>
+    <!-- Sin "@" adelante: así lo pide el plugin. -->
+    <string name="capacitor_background_geolocation_notification_icon">drawable/ic_rastreo</string>
 </resources>
