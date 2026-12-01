@@ -31,6 +31,31 @@
       El navegador solo da la ubicación en páginas seguras. Abrí la app por HTTPS (la URL de Railway).
     </p>
 
+    <div id="permiso-segundo-plano" class="aviso" hidden>
+      <p><strong>Falta un paso: permitir la ubicación todo el tiempo.</strong></p>
+      <p>
+        Para que la cadetería vea dónde estás con el celular bloqueado, en el bolsillo o con otra app encima
+        (WhatsApp, Maps), Android tiene que dejar que la app use la ubicación aunque no esté a la vista.
+      </p>
+      <p>
+        Android lo pide en dos pasos. El primero ya está: "Mientras la app está en uso". El segundo,
+        "Permitir todo el tiempo", no aparece en el aviso: se elige en Ajustes.
+      </p>
+      <ol>
+        <li>Tocá "Ir a Ajustes".</li>
+        <li>En "Permiso de ubicación", elegí <strong>Permitir todo el tiempo</strong> y dejá activado "Usar ubicación precisa".</li>
+        <li>Volvé a la app con el botón "atrás".</li>
+      </ol>
+      <p>
+        La app usa la ubicación solo mientras esta pantalla dice "Rastreando". Lo avisa la notificación fija
+        "Cadetes: rastreo activo", y se apaga con "Detener".
+      </p>
+      <p>
+        <button id="ir-a-ajustes" type="button">Ir a Ajustes</button>
+        <button id="ahora-no" type="button">Ahora no</button>
+      </p>
+    </div>
+
     <p>
       <button id="empezar" type="button">Empezar</button>
       <button id="detener" type="button" disabled>Detener</button>
@@ -52,9 +77,11 @@
       </ol>
       <p><strong>App de Android "Cadetes (prueba)"</strong></p>
       <ol>
-        <li>Ajustes → Aplicaciones → Cadetes (prueba) → Permisos → Ubicación → "Permitir solo con la app en uso" (y "Usar ubicación precisa").</li>
+        <li>Ajustes → Aplicaciones → Cadetes (prueba) → Permisos → Ubicación → "Permitir todo el tiempo" y "Usar ubicación precisa".</li>
+        <li>Revisá que la ubicación del teléfono esté activada (panel rápido → Ubicación).</li>
         <li>Volvé a la app y tocá "Empezar".</li>
       </ol>
+      <p id="ajustes-app" hidden><button id="abrir-ajustes" type="button">Abrir los ajustes de la app</button></p>
       <p><strong>Android (Chrome)</strong></p>
       <ol>
         <li>Desde el ícono de la app: mantenelo apretado → Información de la app → Permisos → Ubicación → Permitir (y "Usar ubicación precisa").</li>
@@ -66,10 +93,15 @@
 
     <dl>
       <dt>Corre en</dt><dd id="plataforma">—</dd>
+      <dt>Fuente de ubicación</dt><dd id="fuente">—</dd>
+      <dt>Envío</dt><dd id="envio">—</dd>
+      <dt id="permisos-dt" hidden>Permisos</dt><dd id="permisos" hidden>—</dd>
       <dt>Estado</dt><dd id="estado" data-rastreando="false">Detenido</dd>
       <dt>Enviadas</dt><dd id="enviadas">0</dd>
       <dt>Pendientes en cola</dt><dd id="pendientes">0</dd>
       <dt>Descartadas</dt><dd id="descartadas">0</dd>
+      <dt>Último envío</dt><dd id="ultimo-envio">—</dd>
+      <dt id="registro-dt" hidden>Registro nativo / recibidas por JS</dt><dd id="registro" hidden>—</dd>
       <dt>Última precisión</dt><dd id="precision">—</dd>
       <dt>Última posición</dt><dd id="ultima">—</dd>
       <dt>Pasó a segundo plano</dt><dd id="segundo-plano">0 veces</dd>
