@@ -413,3 +413,7 @@ Pendiente, solo en el Samsung y después del merge (la app abre la página deplo
 ### Fuera de este paso
 
 iPhone nativo, Transistorsoft u otros plugins pagos, detección de movimiento, geovallas, optimizaciones de batería más allá de la frecuencia, build de publicación y Play Store, recuperar posiciones del registro nativo y el token de dispositivo (si hace falta, PR aparte con OK previo).
+
+### Resultados
+
+Pruebas de la app nativa (2b) hechas el 30/11 y el 1/12/2026: rastrea en segundo plano sin cortes si el ahorro de energía está apagado. Prueba técnica de GPS terminada. Los números están en `docs/spike-gps.md`.
