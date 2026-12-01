@@ -4,12 +4,13 @@ Objetivo: saber si el admin ve al cadete en el mapa con el celular bloqueado o c
 
 Cómo medir: anotar hora de inicio y fin de cada prueba y consultar el resumen en el mapa del admin.
 
-## Resultados de la PWA
+## Resultados
 
-Pruebas hechas por Tobías el 30/11/2026.
+Las filas con origen "PWA" son las pruebas hechas por Tobías el 30/11/2026. Las filas con origen "nativa" son de la app de Android con el plugin de ubicación en segundo plano (parte 2b): **pendientes**.
 
 - **iPhone:** iPhone 13, PWA agregada a la pantalla de inicio desde Safari (motor WebKit). Cadete 2.
-- **Samsung:** Samsung Galaxy A22+, Chrome. Cadete 3. **Tuvo el ahorro de batería activado durante todas las pruebas.**
+- **Samsung:** Samsung Galaxy A22+, Chrome. Cadete 3. **Tuvo el ahorro de batería activado durante todas las pruebas de la PWA.**
+- **Samsung, app nativa:** el mismo Samsung con la app "Cadetes (prueba)" de la parte 2b (ver "Plugin usado"). El ahorro de batería se indica en cada fila: en las demás tiene que estar desactivado.
 
 | Prueba | Dispositivo | Origen | Posiciones | Intervalo medio | Huecos > 60 s (cantidad / mayor) | Demora media | Precisión media | Batería (inicio → fin) | Observaciones |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,8 +23,19 @@ Pruebas hechas por Tobías el 30/11/2026.
 | Modo avión en medio | Samsung | PWA | 1.781 (ventana superpuesta, ver nota) | 1,559 s | 5 / 315,774 s | 7,563 s (máx. 90,682 s) | 3,814 m | no medido | Hizo lo esperado: sin red, las posiciones quedaron en la cola y se enviaron al volver. |
 | 1 h rastreando (batería) | iPhone | PWA | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | Observación preliminar: la batería bajó con normalidad durante las pruebas (no medido). |
 | 1 h rastreando (batería) | Samsung | PWA | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | No medido. |
+| App abierta (pantalla encendida), 10 min | Samsung | nativa | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente |
+| Pantalla bloqueada, 20 min | Samsung | nativa | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente |
+| WhatsApp encima, 10 min | Samsung | nativa | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente |
+| Ahorro de batería, 20 min, sin excepción (pantalla bloqueada) | Samsung | nativa | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente |
+| Ahorro de batería, 20 min, con la app en "Aplicaciones que nunca se suspenden" (pantalla bloqueada) | Samsung | nativa | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente |
+| Modo avión 5 min en medio | Samsung | nativa | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente |
+| 1 h rastreando (batería) | Samsung | nativa | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente |
 
-`no_visibles` dio 0 en todas las pruebas: el navegador no entrega posiciones con la página oculta. No es que las capture y las marque como no visibles.
+En las pruebas de la PWA, `no_visibles` dio 0: el navegador no entrega posiciones con la página oculta. No es que las capture y las marque como no visibles.
+
+Con la app nativa, `visible` dice si la app estaba a la vista cuando la posición llegó a la página: las no visibles son las que llegaron en segundo plano, o sea la prueba de que el plugin sigue rastreando.
+
+Criterio de aceptación de la parte 2b: con la pantalla bloqueada 20 minutos, sin huecos de más de 60 s, al menos con la app en "Aplicaciones que nunca se suspenden". Con modo avión, las posiciones se envían al volver la señal con su hora original (demora alta, sin huecos).
 
 ### Nota: ventanas superpuestas y horas
 
@@ -38,6 +50,20 @@ Cada resumen se pidió con una ventana de una hora que incluye las pruebas anter
 | Modo avión en medio | iPhone | 15:53:34Z–16:53:34Z |
 | Modo avión en medio | Samsung | 15:53:46Z–16:53:46Z |
 
+### Ventanas de la app nativa
+
+Cada fila nativa lleva el resumen de **su propia ventana**: `desde` = inicio y `hasta` = fin de esa prueba, sin superponerse con las demás (en la PWA se mezclaron, ver la nota de arriba). Las horas, en hora de Argentina con segundos; en el panel del mapa o en la URL con la zona, por ejemplo `desde=2026-12-01T13:06:00-03:00&hasta=2026-12-01T13:26:00-03:00`.
+
+| Prueba | Inicio | Fin | Batería (inicio → fin) | Registro nativo / recibidas por JS | Pasó a segundo plano / reanudaciones |
+| --- | --- | --- | --- | --- | --- |
+| App abierta (pantalla encendida), 10 min | pendiente | pendiente | pendiente | pendiente | pendiente |
+| Pantalla bloqueada, 20 min | pendiente | pendiente | pendiente | pendiente | pendiente |
+| WhatsApp encima, 10 min | pendiente | pendiente | pendiente | pendiente | pendiente |
+| Ahorro de batería, 20 min, sin excepción (pantalla bloqueada) | pendiente | pendiente | pendiente | pendiente | pendiente |
+| Ahorro de batería, 20 min, con la app en "Aplicaciones que nunca se suspenden" (pantalla bloqueada) | pendiente | pendiente | pendiente | pendiente | pendiente |
+| Modo avión 5 min en medio | pendiente | pendiente | pendiente | pendiente | pendiente |
+| 1 h rastreando (batería) | pendiente | pendiente | pendiente | pendiente | pendiente |
+
 La API devuelve las horas en UTC (terminan en `Z`). Argentina es UTC−3: 16:06:36Z son las 13:06:36 en Argentina. Para pedir un resumen con hora local, se escribe la zona en la fecha, por ejemplo `desde=2026-11-30T13:06:00-03:00` (en la URL, si la zona fuera con `+`, va como `%2B`).
 
 ## Hallazgos de la PWA
@@ -51,11 +77,23 @@ La API devuelve las horas en UTC (terminan en `Z`). Argentina es UTC−3: 16:06:
 
 **PWA (partes 1a y 1b):** la PWA no rastrea en segundo plano ni con la pantalla bloqueada, ni en iPhone ni en Samsung: el navegador deja de entregar posiciones. Con la app abierta rastrea bien (precisión media de 2 a 4 m, alrededor de una posición por segundo, demora media de unos 5 s). Para rastrear con el celular en el bolsillo hace falta una app nativa: se prueba con Capacitor en Android (partes 2a y 2b). En iPhone, sin app nativa, el rastreo queda limitado a la app abierta y a los momentos clave del pedido.
 
-**Capacitor en Android (partes 2a y 2b):** pendiente. La 2a deja la app instalable (ver "App de Android"); el rastreo en segundo plano se prueba en la 2b.
+**Capacitor en Android (partes 2a y 2b):** pendiente. La 2a dejó la app instalable y, como se esperaba, se corta con el celular bloqueado igual que la PWA (ver "Resultados de la parte 2a en el Samsung"). La 2b suma el plugin de ubicación en segundo plano; falta medirlo en el Samsung (filas "nativa" de la tabla). Con la tabla completa van acá las conclusiones: PWA o nativa, batería y si el mapa se puede mostrar a un cliente.
 
 ## App de Android
 
-Parte 2a. La app "Cadetes (prueba)" (`ar.lss.cadetes.spike`) es la PWA de siempre dentro de una app de Android hecha con Capacitor. Está en `mobile/` y el APK se compila en GitHub Actions (`.github/workflows/android-apk.yml`). Todavía no rastrea en segundo plano: con la app abierta rastrea igual que en el navegador, con `origen: "pwa"`. El segundo plano es la parte 2b.
+Partes 2a y 2b. La app "Cadetes (prueba)" (`ar.lss.cadetes.spike`) es la PWA de siempre dentro de una app de Android hecha con Capacitor. Está en `mobile/` y el APK se compila en GitHub Actions (`.github/workflows/android-apk.yml`).
+
+- **Parte 2a:** la ubicación sale del WebView (`watchPosition`), igual que en el navegador, con `origen: "pwa"`. Se corta con el celular bloqueado.
+- **Parte 2b:** con un APK de la 2b, "Rastreo (prueba)" usa el plugin `@capgo/background-geolocation`, que rastrea desde un servicio en primer plano con una notificación fija, con `origen: "nativa"`. Ver "Rastreo en segundo plano (parte 2b)". Con un APK de la 2a la página sigue usando `watchPosition`.
+
+### Resultados de la parte 2a en el Samsung
+
+Pruebas hechas por Tobías el 30/11/2026 en el Samsung Galaxy A22+.
+
+- **Instalación e inicio de sesión:** la app se instala con el APK del workflow y se inicia sesión como cadete sin problemas.
+- **App abierta:** rastrea y las posiciones llegan al mapa del admin.
+- **Celular bloqueado:** el rastreo se corta igual que en la PWA. Era lo esperado: en la 2a la ubicación todavía sale del WebView (`watchPosition`), que deja de entregar posiciones cuando la app no está a la vista.
+- **Notificaciones dentro de la app:** la pantalla principal no mostró ningún aviso claro sobre las notificaciones. **Pendiente de confirmar** qué muestra exactamente (ver "Web Push dentro de la app").
 
 ### Opción elegida: A (la app abre la URL del servidor)
 
@@ -69,7 +107,9 @@ Por qué A y no B (empaquetar el frontend y llamar a la API):
 
 Cómo funciona por dentro (revisado en el código de `@capacitor/android` 8.6.3):
 
-- **Ubicación:** cuando la página llama a `navigator.geolocation.watchPosition`, el WebView de Capacitor pide el permiso de Android (ubicación aproximada y precisa) y se lo pasa a la página. Solo hace falta declarar `ACCESS_COARSE_LOCATION` y `ACCESS_FINE_LOCATION` en `AndroidManifest.xml`. No hay plugin de ubicación.
+- **Ubicación en la 2a (y en un APK sin el plugin):** cuando la página llama a `navigator.geolocation.watchPosition`, el WebView de Capacitor pide el permiso de Android (ubicación aproximada y precisa) y se lo pasa a la página. Solo hace falta declarar `ACCESS_COARSE_LOCATION` y `ACCESS_FINE_LOCATION` en `AndroidManifest.xml`.
+- **Ubicación en la 2b:** la da el plugin `@capgo/background-geolocation` (ver "Rastreo en segundo plano (parte 2b)").
+- **Plugins desde la página (`web/static/js/nativo.js`):** la página no puede importar `@capacitor/core` ni el paquete del plugin, porque el frontend de la prueba no tiene bundler y la app lo abre desde el servidor. Por eso `nativo.js` llama a los plugins con `Capacitor.nativeCallback` y `Capacitor.nativePromise`, funciones **internas** de Capacitor que el puente agrega a `window.Capacitor` y que `registerPlugin` usa por dentro. Se hace así **solo porque la prueba no tiene bundler**: en el MVP, con Vite, se usa `@capacitor/core` (`registerPlugin`) y el paquete del plugin, que son la API pública. `Capacitor.PluginHeaders` lista los plugins nativos del APK: así la página sabe si el APK trae el plugin.
 - **Sesión:** Capacitor pide cada página HTML por su cuenta (para agregarle su código) y en ese pedido manda las cookies del WebView. Los `fetch` a la API salen directo del WebView. La app tiene sus propias cookies: la primera vez hay que iniciar sesión aunque ya esté abierta en Chrome.
 - **"Corre en":** Capacitor agrega `window.Capacitor` a las páginas que abre, también desde `server.url`. `rastreo.js` usa `window.Capacitor?.isNativePlatform()` sin importar `@capacitor/core`.
 - **Lo que se ve es lo deployado:** la app muestra la PWA que está en Railway (la rama por defecto). Un cambio en la PWA llega a la app con el deploy, sin recompilar el APK; un cambio en `mobile/` (config, manifest, íconos) sí necesita un APK nuevo.
@@ -80,6 +120,7 @@ Cómo funciona por dentro (revisado en el código de `@capacitor/android` 8.6.3)
 | Pieza | Versión | Por qué |
 | --- | --- | --- |
 | Capacitor (`@capacitor/core`, `cli`, `android`) | 8.6.3, fija | La tarea pide la 8. La 9.0.0 salió el 30/11/2026, el mismo día de esta parte. |
+| `@capgo/background-geolocation` | 8.6.5, fija | Parte 2b. La versión 8 va con Capacitor 8; 8.6.5 es la última (19/11/2026). Ver "Plugin usado". |
 | Node | 22 | Capacitor 8 pide `>=22`. |
 | JDK | 21 (Temurin) | Capacitor 8 compila con Java 21. |
 | Gradle | 8.14.3 (wrapper) | La que trae la plantilla de Capacitor 8. |
@@ -88,9 +129,71 @@ Cómo funciona por dentro (revisado en el código de `@capacitor/android` 8.6.3)
 
 ### Web Push dentro de la app
 
-El WebView de Android no tiene `PushManager` ni `Notification`, así que dentro de la app el Web Push no está disponible. La pantalla principal del cadete debería mostrar "Este navegador no soporta notificaciones push." en vez del botón "Activá las notificaciones". **Pendiente de confirmar en el Samsung.**
+El WebView de Android no tiene `PushManager` ni `Notification`, así que dentro de la app el Web Push no está disponible. La pantalla principal del cadete debería mostrar "Este navegador no soporta notificaciones push." en vez del botón "Activá las notificaciones". En la prueba del 30/11 no se vio ningún aviso claro: **pendiente de confirmar en el Samsung** qué texto aparece en esa sección (o si no aparece ninguno).
 
 **Hallazgo para decidir el alcance del MVP:** si el cadete usa la app nativa, el push también tiene que ser nativo: Firebase Cloud Messaging con `@capacitor/push-notifications`, que requiere un proyecto de Firebase (y que el backend mande por FCM además de, o en vez de, Web Push). No se implementa en la prueba.
+
+### Rastreo en segundo plano (parte 2b)
+
+**Servicio en primer plano.** En Android, una app solo puede seguir usando la ubicación con la pantalla bloqueada o con otra app encima si corre un *servicio en primer plano* de tipo `location`, y ese servicio tiene que mostrar una notificación fija mientras dure. Es esperado, no un error. El plugin lo arranca con "Empezar" y lo para con "Detener". La notificación dice **"Cadetes: rastreo activo"**, con el ícono `drawable/ic_rastreo` (vectorial: el plugin avisa que un ícono con fondo hace que se pueda descartar con el dedo) y el canal "Rastreo" (`strings.xml`).
+
+**Permisos** (`mobile/android/app/src/main/AndroidManifest.xml`). Android junta el manifiesto de la app con el de cada librería; el paso "Permisos y servicios del APK" del workflow muestra el resultado y falla si no es el decidido.
+
+| Permiso | Para qué | Lo declara |
+| --- | --- | --- |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | ubicación precisa (el diálogo "Mientras la app está en uso") | la app y el plugin |
+| `ACCESS_BACKGROUND_LOCATION` | "Permitir todo el tiempo" (Android 10+) | la app: el plugin no lo declara |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION` | el servicio en primer plano de tipo ubicación | el plugin |
+| `POST_NOTIFICATIONS` | mostrar la notificación fija (Android 13+) | el plugin |
+| `WAKE_LOCK` | el servicio mantiene el procesador despierto mientras rastrea | el plugin y WorkManager |
+| `INTERNET` | el envío | la app (Capacitor) |
+| `ACCESS_NETWORK_STATE` | lo usa WorkManager, una librería que el plugin trae para las geovallas, para saber si hay red. Se deja: sacarlo podría romper WorkManager, y solo dice si hay conexión | WorkManager |
+
+| `ar.lss.cadetes.spike.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | permiso interno de AndroidX: solo la propia app lo tiene y no le pide nada al usuario | AndroidX (`androidx.core`) |
+
+Se sacan del manifiesto final (`tools:node="remove"`) los dos receptores de geovallas del plugin y `RECEIVE_BOOT_COMPLETED` (volver a registrar geovallas al prender el teléfono): las geovallas están fuera de la prueba.
+
+El manifiesto final también tiene servicios y receptores de WorkManager (`SystemJobService`, `SystemForegroundService`, `RescheduleReceiver`…) y de AndroidX (`ProfileInstallReceiver`, `MultiInstanceInvalidationService`). Los trae cada librería y no piden permisos nuevos. El servicio del rastreo es `BackgroundGeolocationService`, con `foregroundServiceType="location"`. Comprobado en el run del workflow del 30/11 (paso "Permisos y servicios del APK").
+
+**Permisos en dos pasos.** Desde Android 11 el diálogo de ubicación ofrece solo "Mientras la app está en uso"; "Permitir todo el tiempo" se elige en Ajustes. Al tocar "Empezar" en la app, la pantalla:
+
+1. Pide la ubicación (diálogo de Android: "Mientras la app está en uso", con "Ubicación precisa"). Sin esto no arranca.
+2. Si falta "todo el tiempo", muestra una explicación (por qué y cómo) con "Ir a Ajustes" y "Ahora no". "Ir a Ajustes" abre la pantalla de permiso de ubicación de la app; al volver con "atrás", sigue.
+3. Pide las notificaciones (Android 13+), para que se vea la notificación fija.
+4. Arranca el plugin.
+
+Con "Ahora no" igual rastrea: un servicio en primer plano que arrancó con la app a la vista puede usar la ubicación con "mientras se usa". Lo que no puede es volver a arrancar solo si Android lo cierra. La fila "Permisos" de la pantalla muestra cómo quedó.
+
+**Frecuencia.** En `RASTREO_NATIVO` de `web/static/js/nativo.js`, el único lugar: `minIntervalMs: 10000` y `distanceFilter: 0`. El plugin pasa los dos valores a Android, que exige que se cumplan **a la vez** (no "10 s o 10 m"): con distancia mayor a 0, un cadete parado no manda nada y aparecen huecos. Por eso va una posición cada 10 s, también parado. Como la página sale del servidor, cambiar estos valores no necesita un APK nuevo.
+
+**Envío.** Cada posición entra en la misma cola de la parte 1b (`cola-posiciones.js`, con `localStorage` y reintento cada 10 s) con `origen: "nativa"`. En la app, la cola envía con **CapacitorHttp** en vez de `fetch` (ver "Diagnóstico del envío"), y cada posición nueva dispara un envío, por si Android demora los temporizadores de la página en segundo plano.
+
+**Registro nativo.** El plugin guarda cada posición en un archivo del celular (`locationLog`), escrito desde el código nativo, aunque la página esté dormida. En la prueba solo se cuenta: la fila "Registro nativo / recibidas por JS" compara cuántas guardó el plugin con cuántas llegaron a la página desde "Empezar" (que vacía el registro). Si el registro tiene más, la página estuvo dormida y esas posiciones no se enviaron. Recuperarlas del registro se decide después de medir.
+
+**Puente viejo de Capacitor.** `android.useLegacyBridge: true` en `mobile/capacitor.config.js`, como pide el plugin: con el puente nuevo, las posiciones dejan de llegar a la página a los 5 minutos en segundo plano.
+
+**Cerrar la app.** Si se desliza la app fuera de "Recientes", Android destruye la página y el plugin para el servicio (sin envío nativo propio no tiene a quién darle las posiciones). Al abrirla de nuevo con "Rastreando", la página lo retoma sola y suma una reanudación.
+
+### Diagnóstico del envío (paso 3 de la parte 2b)
+
+Revisado en el código de `@capgo/background-geolocation` 8.6.5 y de `@capacitor/android` 8.6.3. **Falta confirmarlo en el Samsung.**
+
+- **El envío propio del plugin (`url` y `headers` en `start`) no sirve para `POST /api/posiciones`:**
+  - Manda una posición por pedido, con otro formato (`latitude`, `longitude`, `time`, `source: "native"`…). El servidor lo rechaza con 400 (espera `{"posiciones": [...]}` y no acepta campos de más).
+  - No tiene cola ni reintento: lo que falla se pierde. No cumpliría la prueba del modo avión.
+  - Para autenticar está pensado para un token en `headers`, no para la cookie de sesión.
+- **CapacitorHttp, desde la página, debería llegar sin tocar la autenticación:**
+  - Hace el pedido desde Android (`HttpURLConnection`), no desde el WebView, que Android frena en segundo plano.
+  - Capacitor registra un manejador de cookies que lee las del WebView (`CookieManager`), así que el pedido lleva `cadetes_sesion` aunque sea `HttpOnly`.
+  - No manda `Origin` ni `Sec-Fetch-Site`. `http.CrossOriginProtection` solo rechaza cuando esos encabezados dicen que el pedido viene de otro sitio, así que lo deja pasar.
+- **Lo que falta saber, en el Samsung:** si la página (el JS) sigue corriendo con la pantalla bloqueada para recibir las posiciones del plugin y llamar a CapacitorHttp. Lo dicen la fila "Registro nativo / recibidas por JS", las posiciones con `visible = false` en el resumen y los logs (`cadetes: posición del plugin (visible false…)` y `cadetes: envío OK…`).
+- **Si no llega:** la propuesta es un token de dispositivo para esta prueba (`POST /api/dispositivos/token` desde la sesión, guardado como hash, aceptado en `Authorization: Bearer` por `POST /api/posiciones`). Va en un PR aparte, con OK previo, porque toca la autenticación.
+
+### Plugin usado
+
+`@capgo/background-geolocation` **8.6.5** (primera opción de la tarea). Licencia MPL-2.0, no MIT como decía la tarea: es gratis y se puede usar en una app cerrada; solo obliga a publicar los cambios que se le hagan a los archivos del propio plugin.
+
+Plan B, si no cumple el criterio con la pantalla bloqueada: `@capacitor-community/background-geolocation` con CapacitorHttp, en un commit aparte, anotando acá qué falló con el primero. Por ahora **no se cambió**: falta medir.
 
 ### Otras cosas a saber
 
@@ -114,8 +217,12 @@ Cada vez:
    - Por cable: `adb install -r cadetes-spike-<hash>.apk`. Si falla con `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (APK de otro run, firmado con otra clave de debug), desinstalá la anterior con `adb uninstall ar.lss.cadetes.spike` y volvé a instalar.
    - Sin cable: pasalo al celular, abrilo y permití "instalar apps desconocidas" solo para la app con la que lo abriste (Mis archivos, Chrome).
 3. Abrí "Cadetes (prueba)", entrá como cadete y abrí "Rastreo (prueba)". Tiene que decir "Corre en: App nativa (Android)". Esa fila existe desde la parte 2a: si Railway todavía tiene una versión anterior, comprobalo desde `chrome://inspect` (paso 5) escribiendo `Capacitor.isNativePlatform()` en la consola (tiene que dar `true`).
-4. Tocá "Empezar" con la app abierta y aceptá el permiso de ubicación ("Mientras la app está en uso", con ubicación precisa). En el mapa del admin tienen que llegar posiciones.
-5. Logs, con el cable conectado: `adb logcat | grep -i -E "capacitor|cadetes"`. Para ver los errores de la página: en Chrome de la compu, `chrome://inspect` muestra el WebView de la app (es un build de debug) y deja abrir DevTools.
+   - Con el APK de la 2b y la 2b ya deployada en Railway, además: "Fuente de ubicación: Plugin nativo (@capgo/background-geolocation)" y "Envío: HTTP nativo (CapacitorHttp)". Si dice "este APK no trae el plugin", el APK instalado es uno viejo. Si no aparecen esas filas, Railway todavía no tiene la 2b (la página sale del servidor: ver "Lo que se ve es lo deployado").
+4. Tocá "Empezar" con la app abierta.
+   - Con el APK de la 2a: aceptá el permiso de ubicación ("Mientras la app está en uso", con ubicación precisa).
+   - Con el APK de la 2b: primero "Mientras la app está en uso" (con ubicación precisa); después la pantalla que explica "Permitir todo el tiempo" → "Ir a Ajustes" → elegí "Permitir todo el tiempo" → volvé con "atrás"; al final, "Permitir" las notificaciones. Tiene que aparecer la notificación fija **"Cadetes: rastreo activo"** y la fila "Permisos" tiene que decir "Ubicación: todo el tiempo · Notificaciones: sí".
+   - En el mapa del admin tienen que llegar posiciones (con la 2b, con origen "nativa").
+5. Logs, con el cable conectado: `adb logcat -c` para borrar lo viejo y después `adb logcat | grep -i -E "capacitor|geoloc|cadetes"`. Lo que la página escribe con `console` sale con la etiqueta `Capacitor/Console`; las líneas de la 2b empiezan con `cadetes:` (`posición del plugin`, `envío OK`, `envío falló`). Para ver los errores de la página: en Chrome de la compu, `chrome://inspect` muestra el WebView de la app (es un build de debug) y deja abrir DevTools.
 
 ## Cómo hacer cada prueba
 
@@ -130,16 +237,21 @@ El navegador solo da la ubicación en páginas seguras: HTTPS, o `localhost` en 
 | Dato | Qué es |
 | --- | --- |
 | Corre en | "App nativa (Android)" dentro de la app "Cadetes (prueba)" o "Navegador" en Chrome o Safari (`Capacitor.isNativePlatform()`) |
+| Fuente de ubicación | "Plugin nativo (@capgo/background-geolocation)" en la app con un APK de la 2b; "Navegador (watchPosition)" en el navegador o con un APK de la 2a |
+| Envío | "HTTP nativo (CapacitorHttp)" con el plugin; "fetch del navegador" si no |
+| Permisos | solo con el plugin: ubicación ("todo el tiempo", "solo con la app en uso" o "no") y notificaciones |
 | Estado | Rastreando o Detenido |
 | Enviadas | posiciones que el servidor confirmó desde que se tocó "Empezar" |
 | Pendientes en cola | capturadas que todavía no llegaron al servidor. Se guardan en el celular (`localStorage`) y se reintentan cada 10 s, aunque se recargue la página. Tope: 2.000 |
 | Descartadas | las que no se van a mandar: inválidas (mismas reglas que el servidor), las que pasaron el tope de 2.000 o un lote que el servidor rechazó con 400 (el motivo queda en pantalla y en la consola) |
+| Último envío | hora del último lote que el servidor aceptó |
+| Registro nativo / recibidas por JS | solo con el plugin: cuántas posiciones guardó el plugin en el registro del celular y cuántas llegaron a la página, desde "Empezar". Si la primera es mayor, la página estuvo dormida (ver "Registro nativo"). Se actualiza cada 15 s con la app a la vista y al volver a ella |
 | Última precisión y última posición | lo último que dio el GPS |
 | Pasó a segundo plano | cuántas veces la página dejó de estar a la vista (pantalla bloqueada, otra app encima, cambio de pestaña) |
 | Reanudaciones | cuántas veces la página se recargó mientras rastreaba y retomó sola (por ejemplo, si el sistema la descartó en segundo plano) |
 | Errores de GPS | veces que el GPS no pudo dar la ubicación |
 
-Cada posición se manda con `visible` (si la página estaba a la vista al capturarla). "Mantener pantalla encendida" usa Screen Wake Lock y solo aparece si el navegador lo soporta.
+Cada posición se manda con `visible`: si la página estaba a la vista al capturarla (PWA) o al recibirla del plugin (app nativa). "Mantener pantalla encendida" usa Screen Wake Lock y solo aparece si el navegador lo soporta.
 
 Al tocar "Empezar", los contadores vuelven a cero. Las pendientes de antes no se borran: se siguen enviando.
 
@@ -175,6 +287,24 @@ Lo mismo, automático, con `scripts/verificar-gps.mjs` (ver abajo).
    3. Al terminar, volvé a la app, mirá "Pendientes en cola" y esperá a que llegue a 0. Anotá la hora de fin, la batería y los contadores de "Pasó a segundo plano" y "Reanudaciones".
    4. En el mapa, elegí el cadete, cargá desde y hasta, y tocá "Ver resumen". Pasá los números a la tabla.
 5. Los huecos de más de 60 s, las posiciones con `visible = false` (columna "No visibles") o la falta de posiciones con la app en segundo plano son lo que responde la pregunta. Si en segundo plano no llega nada, el resumen va a mostrar un hueco del largo de la prueba y 0 no visibles.
+
+### Con la app nativa (parte 2b), en el Samsung
+
+Después de mergear la 2b y esperar el deploy, con el APK de la 2b instalado (ver "Cómo instalar el APK") y el mapa del admin abierto en la compu:
+
+1. Antes de cada fila: ahorro de batería desactivado (salvo en sus dos filas), la app abierta en "Rastreo (prueba)" y, si se puede, el cable conectado con `adb logcat | grep -i -E "capacitor|geoloc|cadetes"` corriendo.
+2. Anotá en "Ventanas de la app nativa" la hora de inicio (con segundos) y la batería, y tocá "Empezar" (pone los contadores en cero y vacía el registro nativo). Tiene que estar la notificación fija.
+3. Hacé la prueba durante el tiempo de la fila:
+   - **App abierta, 10 min:** la pantalla de rastreo a la vista (podés activar "Mantener pantalla encendida").
+   - **Pantalla bloqueada, 20 min:** "Empezar" y bloqueá el celular.
+   - **WhatsApp encima, 10 min:** "Empezar" y abrí WhatsApp sin cerrar la app.
+   - **Ahorro de batería, 20 min, sin excepción:** activá el ahorro de batería, sacá la app de "Aplicaciones que nunca se suspenden" si estaba, "Empezar" y bloqueá.
+   - **Ahorro de batería, 20 min, con excepción:** Ajustes → Batería → Límites de uso en segundo plano → "Aplicaciones que nunca se suspenden" → agregá "Cadetes (prueba)". Ahorro activado, "Empezar" y bloqueá.
+   - **Modo avión 5 min en medio:** "Empezar", bloqueá, y a mitad de la prueba poné modo avión 5 minutos y sacalo. Las posiciones de esos minutos tienen que aparecer después con su hora original (demora alta, sin hueco).
+   - **1 h rastreando:** como se usaría de verdad (bloqueada, en el bolsillo), para medir la batería.
+4. Al terminar, desbloqueá, volvé a la app y esperá "Pendientes en cola: 0". Anotá la hora de fin, la batería, "Registro nativo / recibidas por JS", "Pasó a segundo plano" y "Reanudaciones". Tocá "Detener" (se va la notificación) antes de la fila siguiente.
+5. En el mapa, elegí el cadete, cargá desde = inicio y hasta = fin **de esa fila** y tocá "Ver resumen". Pasá los números a la fila "nativa" de "Resultados".
+6. Lo que responde la pregunta: huecos de más de 60 s (criterio: ninguno con la pantalla bloqueada 20 min, al menos con la excepción), las no visibles (posiciones que llegaron en segundo plano) y si el registro nativo tiene más que las recibidas por JS.
 
 ### Verificación automática con Chrome headless
 
@@ -237,7 +367,7 @@ Respuesta: **204** sin cuerpo.
 | `rumbo_grados` | no | de 0 a 360, sin incluir 360 |
 | `capturada_en` | sí | hora del celular. No más de 1 minuto en el futuro ni más de 24 h en el pasado. **Con milisegundos** (ver notas) |
 | `origen` | sí | `"pwa"` o `"nativa"` |
-| `visible` | no | si la página estaba a la vista al capturar. Solo aplica a la PWA |
+| `visible` | no | si la página estaba a la vista: al capturar (PWA) o al recibir la posición del plugin (`"nativa"`) |
 
 - Entre 1 y 100 posiciones por lote. Si una sola es inválida, **se rechaza el lote entero** con **400** y un mensaje que dice cuál, por ejemplo `{"error": "posición 3: la latitud tiene que estar entre -90 y 90"}`.
 - El cadete sale de la sesión. Un campo que no está en la tabla de arriba (por ejemplo `cadete_id`) da **400** `JSON inválido: campo desconocido "cadete_id"`.

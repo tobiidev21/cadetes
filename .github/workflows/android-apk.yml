@@ -58,6 +58,21 @@ jobs:
         working-directory: mobile/android
         run: ./gradlew assembleDebug
 
+      # Android junta el manifiesto de la app con los de los plugins y las
+      # librerías. Este paso muestra lo que quedó en el APK (permisos, servicios
+      # y receptores) y falla si falta o sobra algo de lo que se decidió.
+      - name: Permisos y servicios del APK (manifiesto final)
+        working-directory: mobile/android
+        run: |
+          manifiesto=$(find app/build/intermediates -path '*merged_manifest*' -name AndroidManifest.xml | head -n 1)
+          echo "Manifiesto final: $manifiesto"
+          grep -E 'uses-permission|<service|<receiver|android:name=".*(Service|Receiver)"|foregroundServiceType' "$manifiesto"
+          grep -q 'android.permission.ACCESS_BACKGROUND_LOCATION' "$manifiesto" || { echo "Falta ACCESS_BACKGROUND_LOCATION"; exit 1; }
+          grep -q 'foregroundServiceType="location"' "$manifiesto" || { echo "Falta el servicio de tipo location"; exit 1; }
+          if grep -q -E 'RECEIVE_BOOT_COMPLETED|GeofenceBootReceiver|GeofenceBroadcastReceiver' "$manifiesto"; then
+            echo "Quedó algo de geovallas o de arranque del teléfono"; exit 1
+          fi
+
       - name: Renombrar el APK con el hash del commit
         id: apk
         run: |

@@ -1,8 +1,9 @@
 // Cola y envío de posiciones a POST /api/posiciones.
 //
 // No sabe de dónde salen las posiciones: la PWA las agrega desde
-// navigator.geolocation (rastreo.js) y en la parte 2b se suma el plugin
-// nativo, que usa esta misma cola con origen "nativa".
+// navigator.geolocation (rastreo.js) y la app de Android desde el plugin
+// nativo, con origen "nativa". Tampoco sabe cómo se envían: por defecto con
+// fetch; la app de Android le pasa CapacitorHttp (ver nativo.js).
 //
 // Toda posición entra a la cola y se guarda en localStorage, así sobrevive a
 // una recarga. Cada INTERVALO_ENVIO_MS se manda en lotes de hasta LOTE_MAX
@@ -68,6 +69,18 @@ function leer(clave) {
   }
 }
 
+// enviarConFetch es la forma de enviar por defecto. Cualquier otra tiene que
+// devolver lo mismo que fetch (ok, status, headers.get, json) y tirar un error
+// con name 'TimeoutError' si tarda demasiado.
+function enviarConFetch(url, cuerpo, timeoutMs) {
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(cuerpo),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+}
+
 function escribir(clave, datos) {
   try {
     localStorage.setItem(clave, JSON.stringify(datos));
@@ -80,8 +93,9 @@ function escribir(clave, datos) {
 // crearCola arma la cola de un usuario. clave es la de localStorage: tiene que
 // incluir el id del cadete, para que si entra otro en el mismo teléfono no se
 // manden posiciones ajenas con su sesión. alCambiar recibe el estado (ver
-// estado()) cada vez que algo cambia.
-export function crearCola({ clave, alCambiar = () => {}, url = '/api/posiciones' }) {
+// estado()) cada vez que algo cambia. enviar es la forma de mandar un lote
+// (ver enviarConFetch).
+export function crearCola({ clave, alCambiar = () => {}, url = '/api/posiciones', enviar: enviarLote = enviarConFetch }) {
   const guardado = leer(clave);
   let posiciones = guardado ? guardado.posiciones : [];
   let enviadas = guardado ? guardado.enviadas || 0 : 0;
@@ -89,6 +103,7 @@ export function crearCola({ clave, alCambiar = () => {}, url = '/api/posiciones'
   let ultimoError = ''; // de paso: se borra con el próximo envío que anda
   let ultimoRechazo = ''; // un 400: queda hasta reiniciarContadores
   let sinSesion = false;
+  let ultimoEnvio = null; // hora (ms) del último lote que el servidor aceptó
   let pausadaHasta = 0;
   let enviando = false;
   let persistida = true;
@@ -102,6 +117,7 @@ export function crearCola({ clave, alCambiar = () => {}, url = '/api/posiciones'
       ultimoError,
       ultimoRechazo,
       sinSesion,
+      ultimoEnvio,
       pausadaHasta,
       enviando,
       persistida,
@@ -161,12 +177,7 @@ export function crearCola({ clave, alCambiar = () => {}, url = '/api/posiciones'
         const lote = posiciones.slice(0, LOTE_MAX);
         let res;
         try {
-          res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ posiciones: lote }),
-            signal: AbortSignal.timeout(TIMEOUT_ENVIO_MS),
-          });
+          res = await enviarLote(url, { posiciones: lote }, TIMEOUT_ENVIO_MS);
         } catch (err) {
           ultimoError = `Sin conexión con el servidor (${err.name === 'TimeoutError' ? 'tardó demasiado' : 'falló la red'})`;
           break;
@@ -174,6 +185,7 @@ export function crearCola({ clave, alCambiar = () => {}, url = '/api/posiciones'
         if (res.ok) {
           quitar(lote);
           enviadas += lote.length;
+          ultimoEnvio = Date.now();
           ultimoError = '';
           sinSesion = false;
           continue;

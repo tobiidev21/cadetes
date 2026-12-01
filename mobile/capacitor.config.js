@@ -31,6 +31,12 @@ const config = {
     // y taparía el /index.html del servidor.
     errorPath: 'sin-conexion.html',
   },
+  android: {
+    // Lo pide @capgo/background-geolocation: con el puente nuevo de Capacitor
+    // (WebMessageListener) las posiciones dejan de llegar a la página a los
+    // 5 minutos en segundo plano. El puente viejo usa evaluateJavascript.
+    useLegacyBridge: true,
+  },
 };
 
 module.exports = config;

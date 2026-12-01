@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícono de la notificación fija del rastreo: un aro con un punto, en blanco
+     sobre transparente (Android lo pinta solo). Es vectorial a propósito: el
+     plugin avisa que un ícono con fondo hace que la notificación se pueda
+     descartar con el dedo o abra los ajustes en vez de la app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,3a9,9 0,1 1,0 18a9,9 0,1 1,0 -18zM12,6a6,6 0,1 0,0 12a6,6 0,1 0,0 -12zM12,9a3,3 0,1 1,0 6a3,3 0,1 1,0 -6z" />
+</vector>
